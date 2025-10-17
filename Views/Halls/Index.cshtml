@@ -1,0 +1,164 @@
+﻿@model IEnumerable<FlixNow.Models.Hall>
+
+@{
+    ViewData["Title"] = "Hall List";
+}
+
+<style>
+    body {
+        position: relative;
+        min-height: 100vh;
+        background: rgba(0,0,0,0.84);
+    }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: url('/images/Movie5.jpg') center center/cover no-repeat;
+            opacity: 0.36;
+            pointer-events: none;
+        }
+
+    .flix-table-container {
+        background: rgba(28,30,34,0.98);
+        border-radius: 24px;
+        box-shadow: 0 8px 36px #000a;
+        padding: 46px 36px 36px 36px;
+        max-width: 720px;
+        margin: 48px auto 0 auto;
+    }
+
+    .flix-table-title {
+        color: #26e0ae;
+        font-size: 2em;
+        font-weight: 900;
+        letter-spacing: 1.2px;
+        margin-bottom: 32px;
+        text-align: center;
+    }
+
+    .create-new-btn {
+        display: inline-block;
+        background: linear-gradient(90deg,#26e0ae 0%,#ffe053 100%);
+        color: #232b36;
+        font-size: 1.15em;
+        font-weight: bold;
+        border-radius: 12px;
+        padding: 9px 26px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 16px #26e0ae33;
+        text-decoration: none;
+        transition: background 0.18s, color 0.16s;
+    }
+
+        .create-new-btn:hover {
+            background: linear-gradient(90deg,#ffe053 0%,#26e0ae 100%);
+            color: #222;
+            text-decoration: none;
+        }
+
+    .flix-table {
+        width: 100%;
+        background: transparent;
+        border-collapse: separate;
+        border-spacing: 0 0.6em;
+    }
+
+        .flix-table th {
+            color: #ffe053;
+            background: none;
+            font-weight: 700;
+            font-size: 1.10em;
+            border-bottom: 2px solid #262a33;
+            padding: 13px 0 11px 6px;
+            letter-spacing: 0.4px;
+            text-align: left;
+        }
+
+        .flix-table td {
+            color: #b4e7f8;
+            background: rgba(22, 24, 27, 0.93);
+            border-radius: 14px;
+            font-size: 1.07em;
+            font-weight: 500;
+            padding: 12px 18px 10px 12px;
+            vertical-align: middle;
+            border: none;
+        }
+
+        .flix-table tr {
+            transition: background 0.17s;
+        }
+
+            .flix-table tr:hover td {
+                background: rgba(32, 34, 40, 0.97);
+            }
+
+    .flix-action-btn {
+        background: #232b36;
+        color: #26e0ae;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.03em;
+        font-weight: 700;
+        padding: 6px 16px;
+        margin-right: 7px;
+        margin-bottom: 2px;
+        text-decoration: none;
+        box-shadow: 0 2px 8px #26e0ae13;
+        transition: background 0.13s, color 0.13s;
+        display: inline-block;
+    }
+
+        .flix-action-btn:hover {
+            background: #26e0ae;
+            color: #232b36;
+            text-decoration: none;
+        }
+
+        .flix-action-btn.del {
+            background: #ff1744;
+            color: #fff;
+        }
+
+            .flix-action-btn.del:hover {
+                background: #a80a2b;
+                color: #fff;
+            }
+</style>
+
+<div class="flix-table-container">
+    <div class="flix-table-title">🏛️ Hall List</div>
+    <div class="mb-3" style="text-align:right;">
+        <a asp-action="Create" class="create-new-btn">
+            + Create New Hall
+        </a>
+    </div>
+    <table class="flix-table">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.Name)</th>
+                <th>@Html.DisplayNameFor(model => model.RowCount)</th>
+                <th>@Html.DisplayNameFor(model => model.ColumnCount)</th>
+                <th style="text-align:center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                    <td>@Html.DisplayFor(modelItem => item.RowCount)</td>
+                    <td>@Html.DisplayFor(modelItem => item.ColumnCount)</td>
+                    <td style="text-align:center;">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="flix-action-btn">Edit</a>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="flix-action-btn">Details</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="flix-action-btn del">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

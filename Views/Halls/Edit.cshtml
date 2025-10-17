@@ -1,0 +1,176 @@
+﻿@model FlixNow.Models.Hall
+
+@{
+    ViewData["Title"] = "Edit Hall";
+}
+
+@if (TempData["EditError"] != null)
+{
+    <div class="alert alert-warning" style="
+        max-width:430px;
+        margin:32px auto 0 auto;
+        font-weight:700;
+        font-size:1.15em;
+        border-radius:13px;
+        box-shadow:0 2px 18px #ffe05377;
+        color:#a96018;
+        background: linear-gradient(90deg,#ffe05333 40%,#fffbe1bb 100%);
+        border:1.5px solid #ffe053;
+        text-align:center;">
+        ⚠️ @TempData["EditError"]
+    </div>
+}
+
+<style>
+    body {
+        position: relative;
+        min-height: 100vh;
+        background: rgba(0,0,0,0.86);
+    }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: url('/images/Movie7.jpg') center center/cover no-repeat;
+            opacity: 0.37;
+            pointer-events: none;
+        }
+
+    .flix-edit-card {
+        background: rgba(28, 30, 34, 0.98);
+        border-radius: 22px;
+        box-shadow: 0 8px 38px #000a;
+        padding: 44px 42px 36px 42px;
+        max-width: 430px;
+        margin: 54px auto 0 auto;
+        color: #fff;
+    }
+
+        .flix-edit-card h1 {
+            color: #26e0ae;
+            font-size: 2em;
+            font-weight: 900;
+            letter-spacing: 1.2px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .flix-edit-card h4 {
+            color: #ffe053;
+            font-weight: 700;
+            font-size: 1.18em;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .flix-edit-card hr {
+            border-top: 2px solid #222;
+            margin-bottom: 26px;
+        }
+
+        .flix-edit-card .form-group label {
+            color: #ffdf7e;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        .flix-edit-card .form-control {
+            background: #232b36;
+            border: 1.5px solid #262a33;
+            color: #fff;
+            border-radius: 10px;
+            font-size: 1.13em;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 10px #232b3622;
+            transition: border-color 0.15s, background 0.16s;
+        }
+
+            .flix-edit-card .form-control:focus {
+                border-color: #26e0ae;
+                background: #262a33;
+                color: #fff;
+                box-shadow: 0 0 0 2px #26e0ae33;
+            }
+
+        .flix-edit-card .btn-save {
+            background: #26e0ae;
+            color: #222;
+            font-size: 1.15em;
+            font-weight: bold;
+            border-radius: 13px;
+            padding: 9px 0;
+            margin-top: 8px;
+            box-shadow: 0 4px 14px #26e0ae33;
+            border: none;
+            transition: background 0.18s, color 0.16s;
+            width: 100%;
+        }
+
+            .flix-edit-card .btn-save:hover {
+                background: #20c3a7;
+                color: #fff;
+            }
+
+        .flix-edit-card .text-danger {
+            color: #ff4757 !important;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+    .flix-create-back {
+        color: #26e0ae;
+        font-size: 1.08em;
+        border-radius: 10px;
+        padding: 8px 26px;
+        background: #232b36;
+        text-decoration: none;
+        transition: background 0.14s, color 0.14s;
+        margin-top: 16px;
+        display: inline-block;
+    }
+
+        .flix-create-back:hover {
+            background: #26e0ae;
+            color: #222;
+            text-decoration: none;
+        }
+</style>
+
+<div class="flix-edit-card">
+    <h1>✏️ Edit Hall</h1>
+    <h4>Hall Information</h4>
+    <hr />
+    <form asp-action="Edit">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="form-group mb-3">
+            <label asp-for="Name" class="control-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="RowCount" class="control-label"></label>
+            <input asp-for="RowCount" class="form-control" type="number" min="1" />
+            <span asp-validation-for="RowCount" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-4">
+            <label asp-for="ColumnCount" class="control-label"></label>
+            <input asp-for="ColumnCount" class="form-control" type="number" min="1" />
+            <span asp-validation-for="ColumnCount" class="text-danger"></span>
+        </div>
+        <div class="form-group d-grid">
+            <input type="submit" value="Save" class="btn btn-save btn-lg fw-bold" />
+        </div>
+    </form>
+    <div class="text-center mt-3">
+        <a asp-action="Index" class="flix-create-back">&#8592; Back to List</a>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

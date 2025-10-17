@@ -1,0 +1,261 @@
+﻿@model IEnumerable<FlixNow.Models.SeatStatus>
+@{
+
+    var hall = ViewBag.Hall as FlixNow.Models.Hall;
+    var showtimeId = (int)ViewBag.ShowtimeId;
+    var ticketPrice = ViewBag.TicketPrice ?? 0;
+    int rowCount = hall?.RowCount ?? 0;
+    int colCount = hall?.ColumnCount ?? 0;
+
+    // 可根据实际需要调整分组结构！下面只是标准网格
+    var seatGrid = new List<List<FlixNow.Models.SeatStatus>>();
+    for (int row = 1; row <= rowCount; row++)
+    {
+        var rowList = new List<FlixNow.Models.SeatStatus>();
+        for (int col = 1; col <= colCount; col++)
+        {
+            var seat = Model.FirstOrDefault(s => s.Row == row && s.Column == col);
+            rowList.Add(seat); // 也可以根据需要push null制造空格
+        }
+        seatGrid.Add(rowList);
+    }
+}
+<style>
+    body {
+        position: relative;
+        min-height: 100vh;
+        background: rgba(0, 0, 0, 0.86); /* 或者 transparent，看你的风格 */
+    }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: url('/images/Movie4.jpg') center center/cover no-repeat;
+            opacity: 0.42; /* 控制背景图片透明度 */
+            pointer-events: none;
+        }
+    .choose-title {
+        font-size: 2.1em;
+        font-weight: bold;
+        color: #ffe053;
+        text-align: center;
+        margin-bottom: 10px;
+        letter-spacing: 1.5px;
+    }
+
+    .choose-desc {
+        color: #b4e7f8;
+        font-size: 1.08em;
+        text-align: center;
+        margin-bottom: 18px;
+        font-weight: 400;
+        opacity: 0.85;
+    }
+
+    .curved-line {
+        width: 80%;
+        height: 48px;
+        margin: 0 auto 6px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .curved-line svg {
+            width: 100%;
+            height: 100%;
+        }
+
+    .seat-legend {
+        display: flex;
+        gap: 30px;
+        justify-content: center;
+        align-items: center;
+        margin: 16px 0 8px 0;
+        font-size: 1.07em;
+    }
+
+    .legend-dot {
+        width: 20px;
+        height: 20px;
+        display: inline-block;
+        border-radius: 6px;
+        margin-right: 7px;
+    }
+
+    .legend-available {
+        background: #24ffe7;
+        border: 2px solid #4affee;
+    }
+
+    .legend-selected {
+        background: #20d7e5;
+        border: 2px solid #fff;
+    }
+
+    .legend-reserved {
+        background: #172f4b;
+        border: 2px solid #283f6a;
+    }
+
+    .seat-grid-wrap {
+        display: flex;
+        justify-content: center;
+    }
+
+    .seat-grid {
+        display: grid;
+        grid-template-columns: repeat( @colCount, 40px);
+        grid-auto-rows: 40px;
+        gap: 16px 16px;
+        margin: 0 auto 32px auto;
+        background: none;
+    }
+
+    .seat-item {
+        width: 38px;
+        height: 38px;
+        background: #24ffe7;
+        border-radius: 8px;
+        box-shadow: 0 2px 14px #21ffd455;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.08em;
+        font-weight: bold;
+        cursor: pointer;
+        border: 2px solid #4affee;
+        transition: all .15s;
+        outline: none;
+        margin: 0;
+        position: relative;
+    }
+
+        .seat-item.reserved {
+            background: #172f4b;
+            border: 2px solid #283f6a;
+            color: #aaa;
+            cursor: not-allowed;
+        }
+
+        .seat-item.selected {
+            background: #20d7e5;
+            border: 2px solid #fff;
+            color: #fff;
+        }
+
+        .seat-item input[type=checkbox] {
+            display: none;
+        }
+
+    .seat-row-label {
+        color: #ffe053;
+        font-weight: 600;
+        text-align: right;
+        padding-right: 7px;
+        margin-right: 12px;
+    }
+
+    .buy-panel {
+        margin: 36px auto 0 auto;
+        background: none;
+        text-align: center;
+        font-size: 1.15em;
+        color: #b4e7f8;
+    }
+
+    .buy-btn {
+        background: #24ffe7;
+        color: #172f4b;
+        border: none;
+        border-radius: 18px;
+        font-size: 1.2em;
+        font-weight: bold;
+        margin-top: 12px;
+        padding: 13px 46px;
+        cursor: pointer;
+        box-shadow: 0 4px 18px #21ffd455;
+        transition: background .16s, color .16s;
+    }
+
+        .buy-btn:hover {
+            background: #20d7e5;
+            color: #fff;
+        }
+</style>
+
+<div class="choose-title">Choose Seats</div>
+<div class="choose-desc">
+    It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less
+</div>
+<div class="curved-line">
+    <svg viewBox="0 0 500 48">
+        <path d="M10,40 Q250,5 490,40" fill="transparent" stroke="#22ffe0" stroke-width="6" />
+    </svg>
+</div>
+<div class="seat-legend">
+    <span><span class="legend-dot legend-available"></span>Available</span>
+    <span><span class="legend-dot legend-selected"></span>Selected</span>
+    <span><span class="legend-dot legend-reserved"></span>Reserved</span>
+</div>
+<form asp-action="BookSeats" method="post" id="seatForm">
+    <input type="hidden" name="showtimeId" value="@showtimeId" />
+    <div class="seat-grid-wrap">
+        <div class="seat-grid">
+            @for (int row = 1; row <= rowCount; row++)
+            {
+                for (int col = 1; col <= colCount; col++)
+                {
+                    var seat = Model.FirstOrDefault(s => s.Row == row && s.Column == col);
+                    if (seat != null)
+                    {
+                        if (seat.IsBooked)
+                        {
+                            <label class="seat-item reserved" title="Reserved">
+                                <!-- Reserved座位 -->
+                                <input type="checkbox" disabled />
+                                <span></span>
+                            </label>
+                        }
+                        else
+                        {
+                            <label class="seat-item">
+                                <input type="checkbox" name="seatIds" value="@seat.Id" autocomplete="off" />
+                                <span>@row-@col</span>
+                            </label>
+                        }
+                    }
+                    else
+                    {
+                        <div></div> <!-- 空位/间隔 -->
+                    }
+                }
+            }
+        </div>
+    </div>
+    <div class="buy-panel">
+        <div style="font-size:1.7em; color:#22ffe0; font-weight:900;">${@ticketPrice}.00</div>
+        <div style="margin:8px 0 8px 0;">@rowCount Rows × @colCount Columns</div>
+        <div id="selectedSeats"></div>
+        <button type="submit" class="buy-btn">Buy</button>
+    </div>
+</form>
+<script>
+    document.querySelectorAll('.seat-item input[type="checkbox"][name="seatIds"]').forEach(function(box){
+        box.addEventListener('change',function(){
+            if(this.checked){
+                this.parentNode.classList.add('selected');
+            } else {
+                this.parentNode.classList.remove('selected');
+            }
+            // 显示已选座位
+            var seats = [];
+            document.querySelectorAll('.seat-item input[type="checkbox"]:checked').forEach(function(ck){
+                seats.push(ck.parentNode.innerText.trim());
+            });
+            document.getElementById('selectedSeats').innerHTML = seats.length ? ('Seat: ' + seats.join(', ')) : '';
+        });
+    });
+</script>

@@ -1,0 +1,254 @@
+﻿
+@model FlixNow.Models.Movie
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<style>
+
+    body {
+        position: relative;
+        min-height: 100vh;
+        background: rgba(0, 0, 0, 0.8); /* 图片主色调的深色，可换成 transparent */
+    }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: url('/images/MovieCharacter2.jpg') center center/cover no-repeat;
+            opacity: 0.40;
+            pointer-events: none;
+            /* backdrop-filter: blur(2px);  // 如果需要模糊效果可以打开 */
+        }
+
+    .table-responsive {
+        background: transparent;
+        border-radius: 14px;
+        box-shadow: 0 8px 36px #0006;
+        padding: 16px;
+    }
+
+    .flix-seat-btn {
+        background: linear-gradient(90deg, #24ffe7 0%, #38df89 100%);
+        color: #232b36;
+        font-size: 1.14em;
+        font-weight: 800;
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px #22ffe055, 0 2px 8px #22ffe022;
+        padding: 9px 15px 9px 15px;
+        margin-bottom: 2px;
+        margin-top: 4px;
+        letter-spacing: 0.1px;
+        transition: background 0.16s, color 0.16s, box-shadow 0.14s;
+        outline: none;
+        display: block;
+    }
+
+        .flix-seat-btn:hover, .flix-seat-btn:focus {
+            background: linear-gradient(90deg, #ffe053 0%, #26e0ae 100%);
+            color: #181b1e;
+            box-shadow: 0 6px 28px #ffe05344, 0 2px 8px #22ffe022;
+            text-decoration: none;
+        }
+</style>
+
+
+<h1 class="text-center mb-4" style="color:#26e0ae; letter-spacing:2px; font-size: 2.5em;font-weight:650">Movie Details</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-8">
+        <div class="card border-0 shadow-sm" style="background:rgba(28, 30, 34, 0.98); border-radius:20px;">
+            <div class="card-body">
+                <div class="row align-items-start">
+                    <div class="col-md-4 text-center mb-3 mb-md-0">
+                        @if (!string.IsNullOrEmpty(Model.PosterUrl))
+                        {
+                            <img src="@Model.PosterUrl"
+                                 alt="@Model.Title Poster"
+                                 style="max-width:100%; max-height:350px; border-radius:14px; box-shadow:0 4px 24px #000; margin-top:16px; margin-bottom:16px;" />
+                        }
+                        else
+                        {
+                            <div style="width:100%;height:350px;background:#222;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#bbb; margin-top:24px; margin-bottom:24px;">
+                                No Poster Available
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-md-8" style="margin-top:12px; margin-bottom:16px;">
+                        <dl class="row mb-0" style="font-size:1.13em;">
+                            <dt class="col-sm-4" style="color:#b4e7f8; font-size:1.26em;">@Html.DisplayNameFor(model => model.Title)</dt>
+                            <dd class="col-sm-8" style="color:#fff; font-size:1.24em; font-weight:bold;">@Html.DisplayFor(model => model.Title)</dd>
+                            <dt class="col-sm-4" style="color:#b4e7f8;">@Html.DisplayNameFor(model => model.Description)</dt>
+                            <dd class="col-sm-8" style="color:#eee;">@Html.DisplayFor(model => model.Description)</dd>
+                            <dt class="col-sm-4" style="color:#b4e7f8;">@Html.DisplayNameFor(model => model.Genre)</dt>
+                            <dd class="col-sm-8" style="color:#eee;">@Html.DisplayFor(model => model.Genre)</dd>
+                            <dt class="col-sm-4" style="color:#b4e7f8; font-size:1.16em;">@Html.DisplayNameFor(model => model.Rating)</dt>
+                            <dd class="col-sm-8" style="color:#eee;  font-size:1.16em;">@Html.DisplayFor(model => model.Rating)</dd>
+                            <dt class="col-sm-4" style="color:#b4e7f8; font-size:1.16em;">@Html.DisplayNameFor(model => model.ReleaseDate)</dt>
+                            <dd class="col-sm-8" style="color:#eee; font-size:1.15em;">
+                                @Model.ReleaseDate.ToString("MM-dd")
+                            </dd>
+                            <dt class="col-sm-4" style="color:#b4e7f8;font-size:1.16em;">@Html.DisplayNameFor(model => model.Duration)</dt>
+                            <dd class="col-sm-8" style="color:#eee; font-size:1.16em;">
+                                @Model.Duration min
+                            </dd>
+
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-5">
+            <h2 class="mb-4" style="color:#ffdf7e; font-size:2.1em; font-weight:900; letter-spacing:1.5px;">📅 Showtimes</h2>
+            @{
+                var showtimesByDate = ViewBag.ShowtimesByDate as Dictionary<DateTime, List<FlixNow.Models.Showtime>>;
+                var dateList = showtimesByDate?.Keys.ToList() ?? new List<DateTime>();
+            }
+            @if (dateList.Count > 0 && showtimesByDate.SelectMany(x => x.Value).Any())
+            {
+                <div class="mb-4 d-flex align-items-center" style="overflow-x:auto; white-space:nowrap; gap:12px;">
+                    @foreach (var date in dateList)
+                    {
+                        <button class="btn date-select-btn"
+                                style="background:#232b36; color:#fff; font-size:1.35em; font-weight:600; border-radius:16px; min-width:120px; height:65px; margin-right:10px; box-shadow:0 0 0 0 rgba(255,229,59,0); border:2.5px solid transparent;"
+                                data-date="@date.ToString("yyyy-MM-dd")">
+                            <span style="display:block; width:100%; line-height:1;">
+                                <span style="font-size:1.28em; font-weight:900;">@date.ToString("dd")</span>
+                                <span style="font-size:1em; font-weight:600;">/ @date.ToString("MM")</span>
+                            </span>
+                        </button>
+                    }
+                </div>
+                @foreach (var date in dateList)
+                {
+                    <div class="showtimes-group" id="showtimes-@date.ToString("yyyy-MM-dd")"
+                         style="display:none; flex-direction:column; gap:16px;">
+                        <div style="background:rgba(36, 40, 45, 0.78); border-radius:26px; box-shadow:0 8px 36px 0 rgba(0,0,0,0.08); padding:28px 32px; margin-bottom:24px;">
+                            <div class="mb-3" style="color:#ffe53b; font-weight:900; font-size:1.45em;">
+                                @date.ToString("MMMM dd, yyyy (ddd)", System.Globalization.CultureInfo.InvariantCulture)
+                            </div>
+                            <div class="d-flex flex-wrap" style="gap:22px;">
+                                @foreach (var show in showtimesByDate[date])
+                                {
+                                    <div class="showtime-btn d-flex flex-column align-items-center justify-content-center position-relative"
+                                         style="background:#232b36; color:#fff; border-radius:20px; box-shadow:0 4px 24px 0 rgba(255,229,59,0.08); min-width:130px; min-height:108px; padding:14px 20px 12px 20px; transition:box-shadow 0.3s, background 0.3s; position:relative;">
+                                        <!-- 时间 -->
+                                        <span style="font-size:1.7em; color:#ffe53b; font-weight:800; margin-bottom:2px;">@show.StartTime.ToString("HH:mm")</span>
+                                        <!-- Hall -->
+                                        <span style="font-size:1.08em; color:#26e0ae; font-weight:600; margin-bottom:12px; letter-spacing:1px;">
+                                            Hall: @show.Hall?.Name
+                                        </span>
+                                        <a asp-controller="Seat"
+                                           asp-action="Select"
+                                           asp-route-showtimeId="@show.Id"
+                                           class="btn flix-seat-btn"
+                                           style="margin-top:6px;">
+                                            🎟️Book Seats
+                                        </a>
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <!-- 按钮条优先级高于阴影，浮在卡片之上 -->
+                                            <div class="d-flex flex-row justify-content-center w-100"
+                                                 style="gap:14px; margin-top:4px; position:absolute; left:0; right:0; bottom:8px; z-index:10;">
+                                                <a asp-controller="Showtimes" asp-action="Edit" asp-route-id="@show.Id"
+                                                   title="Edit"
+                                                   style="background:rgba(255,229,59,0.19); border-radius:50%; color:#ffc107; font-size:1.22em; width:38px; height:38px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px #ffe05388; border:none; z-index:10; position:relative;">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
+                                                <a asp-controller="Showtimes" asp-action="Delete" asp-route-id="@show.Id"
+                                                   title="Delete"
+                                                   style="background:rgba(255, 71, 84, 0.17); border-radius:50%; color:#ff1744; font-size:1.22em; width:38px; height:38px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px #ff174488; border:none; z-index:10; position:relative;">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            </div>
+                                        }
+                                    </div>
+
+                                }
+                            </div>
+                            @* 管理员可在每个日期区块下添加新Showtime *@
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <div class="mt-4 text-center">
+                                    <a asp-controller="Showtimes" asp-action="Create" asp-route-movieId="@Model.Id"
+                                       class="btn btn-success"
+                                       style="font-size:1.13em; border-radius:12px; box-shadow:0 2px 8px 0 rgba(39,223,89,0.13);">
+                                        + Add a Showtime for This Movie
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="d-flex justify-content-center align-items-center" style="min-height:160px;">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Showtimes" asp-action="Create" asp-route-movieId="@Model.Id"
+                           class="btn btn-success btn-lg"
+                           style="font-size:1.25em; padding:16px 40px; border-radius:18px; box-shadow:0 6px 24px 0 rgba(39,223,89,0.13);">
+                            + Create a New Showtime
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning text-center" style="font-size:1.25em;">
+                            <i class="bi bi-exclamation-circle"></i> No showtimes available yet.
+                        </div>
+                    }
+                </div>
+            }
+
+            @section Scripts {
+                <script>
+                    // 单选高亮日期，选中就显示对应showtimes
+                    document.querySelectorAll('.date-select-btn').forEach(btn => {
+                        btn.addEventListener('click', function () {
+                            document.querySelectorAll('.date-select-btn').forEach(b => {
+                                b.style.background = "#232b36";
+                                b.style.color = "#fff";
+                                b.style.boxShadow = "0 0 0 0 rgba(255,229,59,0)";
+                                b.style.borderColor = "transparent";
+                            });
+                            this.style.background = "#ffe53b";
+                            this.style.color = "#232b36";
+                            this.style.boxShadow = "0 0 18px 4px #ffe53b80";
+                            this.style.borderColor = "#ffe53b";
+                            // 只显示对应日期下的showtimes
+                            const date = this.getAttribute('data-date');
+                            document.querySelectorAll('.showtimes-group').forEach(div => div.style.display = 'none');
+                            document.getElementById('showtimes-' + date).style.display = 'flex';
+                        });
+                    });
+                    // 默认选中第一个日期
+                    window.addEventListener('DOMContentLoaded', () => {
+                        const btns = document.querySelectorAll('.date-select-btn');
+                        if (btns.length > 0) btns[0].click();
+                    });
+                </script>
+            }
+
+        }
+
+
+
+        <div class="text-center mt-4">
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-outline-success me-2">Edit</a>
+            }
+                <a asp-action="Index" class="btn btn-outline-secondary"
+                   style="color:#26e0ae; border-color:#26e0ae; font-size:1.17em; padding:0.3em 1.7em; font-weight:600;">
+                    Back to List
+                </a>
+        </div>
+
+    </div>
+</div>

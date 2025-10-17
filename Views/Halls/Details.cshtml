@@ -1,0 +1,131 @@
+﻿@model FlixNow.Models.Hall
+
+@{
+    ViewData["Title"] = "Hall Details";
+}
+
+<style>
+    body {
+        position: relative;
+        min-height: 100vh;
+        background: rgba(0,0,0,0.86);
+    }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: url('/images/Movie7.jpg') center center/cover no-repeat;
+            opacity: 0.37;
+            pointer-events: none;
+        }
+
+    .flix-detail-card {
+        background: rgba(28, 30, 34, 0.97);
+        border-radius: 22px;
+        box-shadow: 0 8px 38px #000a;
+        padding: 44px 46px 34px 46px;
+        max-width: 480px;
+        margin: 58px auto 0 auto;
+        color: #fff;
+    }
+
+        .flix-detail-card h1 {
+            color: #26e0ae;
+            font-size: 2.1em;
+            font-weight: 900;
+            letter-spacing: 1.2px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .flix-detail-card h4 {
+            color: #ffe053;
+            font-weight: 700;
+            font-size: 1.18em;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .flix-detail-card hr {
+            border-top: 2px solid #222;
+            margin: 8px 0 26px 0;
+        }
+
+        .flix-detail-card dt {
+            color: #ffdf7e;
+            font-weight: 700;
+            font-size: 1.11em;
+        }
+
+        .flix-detail-card dd {
+            color: #20e5be;
+            font-size: 1.10em;
+            margin-bottom: 18px;
+        }
+
+        .flix-detail-card .btn {
+            font-size: 1.06em;
+            font-weight: 600;
+            border-radius: 11px;
+            padding: 8px 30px;
+            margin: 0 8px 0 0;
+            box-shadow: 0 2px 8px #26e0ae22;
+            border: none;
+            transition: background 0.15s, color 0.16s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .flix-detail-card .btn-edit {
+            background: #26e0ae;
+            color: #232b36;
+        }
+
+            .flix-detail-card .btn-edit:hover {
+                background: #20c3a7;
+                color: #fff;
+            }
+
+        .flix-detail-card .btn-back {
+            background: #232b36;
+            color: #b4e7f8;
+        }
+
+            .flix-detail-card .btn-back:hover {
+                background: #26e0ae;
+                color: #232b36;
+                text-decoration: none;
+            }
+</style>
+
+<div class="flix-detail-card">
+    <h1>🎦 Hall Details</h1>
+    <h4>Hall Information</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.RowCount)
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.RowCount)
+        </dd>
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.ColumnCount)
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.ColumnCount)
+        </dd>
+    </dl>
+    <div class="text-center mt-4">
+        <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-edit">Edit</a>
+        <a asp-action="Index" class="btn btn-back">Back to List</a>
+    </div>
+</div>

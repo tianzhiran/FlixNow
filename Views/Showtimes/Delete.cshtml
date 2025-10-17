@@ -1,0 +1,144 @@
+﻿@model FlixNow.Models.Showtime
+
+@{
+    ViewData["Title"] = "Delete";
+}
+
+<style>
+    body {
+        position: relative;
+        min-height: 100vh;
+        background: rgba(0,0,0,0.84);
+    }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: url('/images/MovieTheater8.jpg') center center/cover no-repeat;
+            opacity: 0.36;
+            pointer-events: none;
+        }
+    .flix-card {
+        background: rgba(28, 30, 34, 0.98);
+        border-radius: 20px;
+        box-shadow: 0 8px 36px #000a;
+        padding: 36px 44px 30px 44px;
+        max-width: 540px;
+        margin: 60px auto 0 auto;
+        color: #fff;
+    }
+
+        .flix-card h1 {
+            color: #ff4757;
+            font-size: 2.1em;
+            font-weight: 900;
+            letter-spacing: 1.3px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .flix-card hr {
+            border-top: 2px solid #222;
+            margin: 12px 0 28px 0;
+        }
+
+        .flix-card dt {
+            color: #ffdf7e;
+            font-weight: 700;
+            font-size: 1.11em;
+        }
+
+        .flix-card dd {
+            color: #b4e7f8;
+            font-size: 1.11em;
+            margin-bottom: 18px;
+        }
+
+        .flix-card .btn-danger {
+            background: #ff1744;
+            border: none;
+            font-size: 1.13em;
+            font-weight: 700;
+            border-radius: 12px;
+            padding: 8px 28px;
+            margin-right: 12px;
+            box-shadow: 0 4px 16px #ff174444;
+            transition: background 0.18s;
+        }
+
+            .flix-card .btn-danger:hover {
+                background: #d80032;
+            }
+
+        .flix-card .btn-secondary {
+            background: #232b36;
+            color: #26e0ae;
+            border: none;
+            font-size: 1.12em;
+            border-radius: 12px;
+            padding: 8px 24px;
+            margin-left: 8px;
+            box-shadow: 0 4px 14px #26e0ae22;
+            transition: background 0.18s, color 0.18s;
+        }
+
+            .flix-card .btn-secondary:hover {
+                background: #1a1e23;
+                color: #fff;
+            }
+
+        .flix-card h4 {
+            color: #26e0ae;
+            font-weight: bold;
+            font-size: 1.28em;
+            margin-bottom: 2px;
+        }
+
+        .flix-card .alert-warning {
+            background: rgba(255,223,126,0.07);
+            border-radius: 12px;
+            color: #ffe053;
+            padding: 13px 22px;
+            margin-bottom: 24px;
+            text-align: center;
+            font-size: 1.07em;
+            border: none;
+        }
+</style>
+
+<div class="flix-card">
+    <h1>Delete Showtime</h1>
+    <div class="alert alert-warning">
+        <strong>Warning:</strong> Are you sure you want to <b>delete</b> this showtime? This action cannot be undone!
+    </div>
+    <h4>Showtime Information</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.StartTime)
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.StartTime)
+        </dd>
+        <dt class="col-sm-4">
+            Movie
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.Movie.Title)
+        </dd>
+        <dt class="col-sm-4">
+            @Html.DisplayNameFor(model => model.Hall)
+        </dt>
+        <dd class="col-sm-8">
+            @Html.DisplayFor(model => model.Hall)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Delete" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </form>
+</div>

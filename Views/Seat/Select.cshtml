@@ -1,0 +1,657 @@
+﻿
+@model IEnumerable<FlixNow.Models.SeatStatus>
+@{
+    var hall = ViewBag.Hall as FlixNow.Models.Hall;
+    int rowCount = hall?.RowCount ?? 0;
+    int colCount = hall?.ColumnCount ?? 0;
+    decimal ticketPrice = ViewBag.TicketPrice != null ? (decimal)ViewBag.TicketPrice : 0;
+    string hallName = ViewBag.HallName as string ?? "-";
+    DateTime startTime = ViewBag.StartTime != null ? (DateTime)ViewBag.StartTime : DateTime.Now;
+    int duration = ViewBag.Duration != null ? (int)ViewBag.Duration : 120;
+    DateTime endTime = ViewBag.EndTime != null ? (DateTime)ViewBag.EndTime : startTime.AddMinutes(duration);
+}
+@functions {
+    string GetDaySuffix(int day)
+    {
+        if (day >= 11 && day <= 13) return "th";
+        switch (day % 10)
+        {
+            case 1: return "st";
+            case 2: return "nd";
+            case 3: return "rd";
+            default: return "th";
+        }
+    }
+}
+
+@{
+    int hour = startTime.Hour;
+    int minute = startTime.Minute;
+    int day = startTime.Day;
+    string suffix = GetDaySuffix(day);
+    string monthAbbr = startTime.ToString("MMM"); // Sep, Oct...
+}
+
+@{
+    int endHour = endTime.Hour;
+    int endMinute = endTime.Minute;
+    int endDay = endTime.Day;
+    string endSuffix = GetDaySuffix(endDay);
+    string endMonthAbbr = endTime.ToString("MMM");
+}
+
+
+
+<style>
+    .choose-seat-title {
+        font-size: 3em;
+        font-weight: 750;
+        letter-spacing: 2px;
+        text-align: center;
+        margin-bottom: 0px;
+        background: linear-gradient(90deg, #ffe053, #26e0ae);
+        /* 渐变只在文字上显示 */
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text; /* 新标准, 有的浏览器支持 */
+        color: #ffe053; /* 兜底色, 旧浏览器看到的 */
+       
+    }
+    body {
+        position: relative;
+        min-height: 100vh;
+        background: rgba(0, 0, 0, 0.8); /* 或者 transparent，看你的风格 */
+    }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: url('/images/Movie6.jpg') center center/cover no-repeat;
+            opacity: 0.35; /* 控制背景图片透明度 */
+            pointer-events: none;
+        }
+    body {
+        background: #232b36;
+        min-height: 100vh;
+        margin: 0;
+    }
+    .seat-section {
+        max-width: 830px;
+        margin: 30px auto 0 auto;
+        padding-bottom: 30px;
+    }
+    .screen-curve {
+        width: 94%;
+        margin: 0 auto 34px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .screen-curve svg {
+        width: 100%;
+        height: 54px;
+        display: block;
+    }
+    .seat-legend {
+        display: flex;
+        gap: 24px;
+        justify-content: center;
+        margin-bottom: 14px;
+        font-size: 1.06em;
+    }
+    .legend-chair {
+        display: inline-block;
+        vertical-align: middle;
+        width: 28px; height: 28px;
+        margin-right: 6px;
+    }
+    .legend-available { --chair:#20e5be; --seat:#26e0ae; --border:#18bc96; }
+    .legend-selected  { --chair:#ffe053; --seat:#ffe053; --border:#faed94; }
+    .legend-reserved  { --chair:#233; --seat:#2b2b2b; --border:#484848; }
+    .seat-grid {
+        display: grid;
+        grid-template-columns: repeat(@colCount, 46px);
+        gap: 20px 22px;
+        justify-content: center;
+        margin: 0 auto 30px auto;
+    }
+    .seat-chair {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        width: 44px;
+        height: 44px;
+        position: relative;
+        transition: filter .15s;
+        z-index: 1;
+    }
+    .seat-chair input[type="checkbox"] {
+        display: none;
+    }
+    .seat-chair .chair-icon {
+        width: 36px;
+        height: 36px;
+        display: block;
+        border-radius: 8px 8px 10px 10px;
+        margin-bottom: 0px;
+        border: 2.5px solid var(--border, #18bc96);
+        background: linear-gradient(180deg, var(--chair, #26e0ae) 70%, var(--seat, #20e5be) 100%);
+        box-shadow: 0 4px 12px #22ffe033;
+        transition: background .17s, border .17s, box-shadow .17s;
+        position: relative;
+    }
+    .seat-chair.selected .chair-icon {
+        --chair: #ffe053;
+        --seat: #ffe053;
+        --border: #faed94;
+        box-shadow: 0 4px 20px #ffe05333;
+    }
+    .seat-chair.reserved .chair-icon {
+        --chair: #333c;
+        --seat: #242424;
+        --border: #484848;
+        filter: grayscale(0.88) brightness(0.94);
+        box-shadow: none;
+        cursor: not-allowed;
+    }
+    .seat-chair .seat-label {
+        font-size: 0.92em;
+        color: #ffe053;
+        font-weight: 600;
+        text-align: center;
+        letter-spacing: 1px;
+        position: absolute;
+        width: 100%;
+        left: 0;
+        top: 37px;
+    }
+    .seat-chair.selected .seat-label { color: #ffe053; }
+    .seat-chair.reserved .seat-label { color: #555; }
+    /* 阴影卡片 */
+    .seat-summary-card {
+        background: rgba(24,30,37,0.98);
+        border-radius: 22px;
+        box-shadow: 0 8px 38px #000a;
+        padding: 34px 40px 24px 40px;
+        max-width: 440px;
+        margin: 30px auto 0 auto;
+        color: #fff;
+        font-size: 1.13em;
+    }
+    .seat-summary-card dt {
+        color: #ffe053;
+        font-weight: 700;
+        margin-bottom: 4px;
+        font-size: 1.09em;
+    }
+    .seat-summary-card dd {
+        color: #20e5be;
+        font-weight: 600;
+        margin-bottom: 12px;
+        font-size: 1.08em;
+    }
+    .buy-btn {
+        background: #26e0ae;
+        color: #181b1e;
+        border: none;
+        border-radius: 13px;
+        padding: 13px 44px;
+        font-size: 1.18em;
+        font-weight: 800;
+        margin-top: 10px;
+        box-shadow: 0 4px 14px #26e0ae44;
+        transition: background 0.15s, color 0.14s;
+    }
+    .buy-btn:hover { background: #ffe053; color: #232b36; }
+
+    .seat-info-card {
+        background: rgba(28,30,34,0.8);
+        border-radius: 34px;
+        box-shadow: 0 12px 54px #000a;
+        padding: 38px 42px 32px 42px;
+        max-width: 690px;
+        min-width: 400px;
+        margin: 38px auto 0 auto;
+        color: #fff;
+    }
+
+    .seat-info-row {
+        display: flex;
+        flex-direction: row;
+        gap: 50px;
+        justify-content: center;
+        margin-bottom: 16px;
+    }
+
+    .seat-info-col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 180px;
+    }
+
+
+
+    .info-label {
+        font-weight: 500;
+        color: #b4e7f8;
+        font-size: 1.16em;
+        margin-bottom: 1.2px;
+        letter-spacing: 0.3px;
+        opacity: 0.85;
+    }
+
+    .info-value {
+        color: #e4ebef;
+        font-size: 1.15em;
+        font-weight: 550;   
+        margin-bottom: 5px;
+        opacity: 0.89;
+    }
+
+    .info-value1 {
+        color:#ffdb70;
+        font-size: 1.25em;
+        font-weight: 600;
+        margin-bottom: 5px;
+        opacity: 0.89;
+    }
+
+    .seat-info-divider {
+        width: 95%;
+        height: 2px;
+        background: #222a33;
+        margin: 18px auto 18px auto;
+        border-radius: 6px;
+        opacity: 0.7;
+    }
+
+    .buy-btn-big {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 50%; /* 按你需要调整 */
+        margin: 20px auto 0 auto;
+        background: linear-gradient(90deg,#26e0ae 0%,#ffe053 100%);
+        color: #232b36;
+        font-size: 1.8em;
+        font-weight: 750;
+        border: none;
+        border-radius: 26px;
+        padding: 13px 0 13px 0; /* 缩小padding */
+        box-shadow: 0 6px 26px #22ffe055;
+        transition: background .18s, color .14s, box-shadow .13s;
+        text-align: center;
+    }
+
+        .buy-btn-big:hover, .buy-btn-big:focus {
+            background: linear-gradient(90deg,#ffe053 0%,#26e0ae 100%);
+            color: #181b1e;
+            box-shadow: 0 8px 40px #ffe05355;
+            text-decoration: none;
+        }
+
+  
+    
+
+   
+
+    
+  
+
+    .ticket-side {
+        flex: 1.2;
+        display: flex;
+        align-items: stretch;
+        background: #181921;
+        border-top-right-radius: 36px;
+        border-bottom-right-radius: 36px;
+        overflow: hidden;
+        min-width: 160px;
+        position: relative;
+    }
+
+    .ticket-poster {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        border-top-right-radius: 36px;
+        border-bottom-right-radius: 36px;
+    }
+
+    .ticket-modern-popup {
+        display: flex;
+        background: #20222b;
+        border-radius: 32px;
+        box-shadow: 0 10px 38px #000c;
+        overflow: hidden;
+        min-width: 480px;
+        max-width: 850px;
+        border: none;
+    }
+
+    .ticket-main-popup {
+        flex: 2.3;
+        padding: 32px 28px 25px 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: #20222b;
+        color: #e3e8f3;
+        border-right: 2.5px dashed #5ee0bd33;
+        border-top-left-radius: 32px;
+        border-bottom-left-radius: 32px;
+    }
+
+    .ticket-title-popup {
+        font-size: 1.7em;
+        font-weight: 800;
+        color: #5ee0bd;
+        margin-bottom: 10px;
+        line-height: 1.1;
+        text-shadow: 0 1px 8px #111a;
+    }
+
+    .ticket-row-popup {
+        display: flex;
+        align-items: center;
+        font-size: 1.09em;
+        margin-bottom: 9px;
+        color: #eee;
+        gap: 9px;
+    }
+
+    .ticket-icon-popup {
+        font-size: 1.18em;
+        margin-right: 8px;
+        color: #97d6be;
+    }
+
+    .ticket-side-popup {
+        flex: 1.3;
+        background: #181921;
+        border-top-right-radius: 32px;
+        border-bottom-right-radius: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 170px;
+    }
+
+    .poster-mock {
+        width: 130px;
+        height: 120px;
+        border-radius: 22px;
+        background: linear-gradient(120deg,#444 60%,#22e5ad 100%);
+        /* 用图片时删掉上面背景，加object-fit: cover */
+    }
+
+    .btn-success {
+        background: linear-gradient(90deg, #26e0ae 0%, #ffe053 100%) !important;
+        color: #222 !important;
+        border: none !important;
+        font-weight: 800;
+        border-radius: 20px !important;
+        padding: 0.65em 2.1em !important;
+        box-shadow: 0 4px 20px #ffe05344;
+        font-size: 1.45em;
+        transition: background 0.17s, color 0.14s, box-shadow 0.14s;
+    }
+
+        .btn-success:hover, .btn-success:focus {
+            background: linear-gradient(90deg, #ffe053 0%, #26e0ae 100%) !important;
+            color: #181b1e !important;
+            box-shadow: 0 7px 32px #ffe05344;
+        }
+
+    .btn-secondary {
+        background: #232b36 !important;
+        color: #b8bcc3 !important;
+        border: 2px solid #353946 !important;
+        border-radius: 20px !important;
+        padding: 0.65em 2em !important;
+        font-size: 1.3em;
+        font-weight: 700;
+        transition: background 0.15s, color 0.14s, border 0.14s;
+    }
+
+        .btn-secondary:hover, .btn-secondary:focus {
+            background: #343a45 !important;
+            color: #ffe053 !important;
+            border-color: #ffe053 !important;
+        }
+</style>
+<div class="choose-seat-title">🎫 Choose Seat</div>
+
+<div class="seat-section">
+    <!-- 弧形屏幕 -->
+    <div class="screen-curve">
+        <svg viewBox="0 0 500 54"><path d="M16,50 Q250,4 484,50" fill="transparent" stroke="#22ffe0" stroke-width="8" /></svg>
+    </div>
+    <!-- 选座区 -->
+    <form asp-action="BookSeats" method="post" id="seatForm">
+        <input type="hidden" name="showtimeId" value="@ViewBag.ShowtimeId" />
+        <div class="seat-legend">
+            <span>
+                <svg width="28" height="28" style="vertical-align:middle;">
+                    <rect x="4" y="5" width="20" height="11" rx="5" fill="#20e5be" stroke="#18bc96" stroke-width="2.2" />
+                    <rect x="8" y="16" width="12" height="6" rx="3" fill="#26e0ae" stroke="#18bc96" stroke-width="2.2" />
+                </svg>
+                <span style="color:#1fffc3; font-weight:900; font-size:1.17em; letter-spacing:1px; text-shadow:0 2px 10px #1fffc388;">Available</span>
+            </span>
+            <span>
+                <svg width="28" height="28" style="vertical-align:middle;">
+                    <rect x="4" y="5" width="20" height="11" rx="5" fill="#ffe053" stroke="#faed94" stroke-width="2.2" />
+                    <rect x="8" y="16" width="12" height="6" rx="3" fill="#ffe053" stroke="#faed94" stroke-width="2.2" />
+                </svg>
+                <span style="color:#ffe053; font-weight:900; font-size:1.17em; letter-spacing:1px; text-shadow:0 2px 10px #ffe05399;">Selected</span>
+            </span>
+            <span>
+                <svg width="28" height="28" style="vertical-align:middle;">
+                    <rect x="4" y="5" width="20" height="11" rx="5" fill="#233" stroke="#484848" stroke-width="2.2" />
+                    <rect x="8" y="16" width="12" height="6" rx="3" fill="#2b2b2b" stroke="#484848" stroke-width="2.2" />
+                </svg>
+                <span style="color:#9ca3af; font-weight:900; font-size:1.17em; letter-spacing:1px; text-shadow:0 1px 8px #48484899;">Reserved</span>
+            </span>
+        </div>
+        <div class="seat-grid">
+            @for (int row = 1; row <= rowCount; row++)
+            {
+                for (int col = 1; col <= colCount; col++)
+                {
+                    var seat = Model.FirstOrDefault(s => s.Row == row && s.Column == col);
+                    if (seat != null)
+                    {
+                        var rowLetter = (char)('A' + row - 1); // 1 -> A, 2 -> B, ...
+                        var label = $"{rowLetter}{col}";
+                        if (seat.IsBooked)
+                        {
+                            <label class="seat-chair reserved" title="Reserved">
+                                <input type="checkbox" disabled />
+                                <span class="chair-icon"></span>
+                                <span class="seat-label">@label</span>
+                            </label>
+                        }
+                        else
+                        {
+                            <label class="seat-chair">
+                                <input type="checkbox" name="seatIds" value="@seat.Id" autocomplete="off" />
+                                <span class="chair-icon"></span>
+                                <span class="seat-label">@label</span>
+                            </label>
+                        }
+                    }
+                    else
+                    {
+                        <div style="width:44px;height:44px;"></div>
+                    }
+                }
+            }
+        </div>
+        <!-- 选座卡片 -->
+
+        <div class="seat-info-card">
+            <div class="seat-info-row">
+                <div class="seat-info-col">
+                    <div>
+                        <span class="info-label">🎬 Showtime: </span>
+                        <span class="info-value">   
+                            ...&nbsp;@hour.ToString("D2"):@minute.ToString("D2") @day@suffix (@monthAbbr)
+                        </span>
+                    </div>
+                    <div>
+                        <span class="info-label">⏰ Ends At:</span>
+                        <span class="info-value">
+                            ........&nbsp;@endHour.ToString("D2"):@endMinute.ToString("D2") @endDay@endSuffix (@endMonthAbbr)
+                        </span>
+                    </div>
+
+
+                    <div>
+                        <span class="info-label">🏛️ Hall:&nbsp; </span>
+                        <span class="info-value">@hallName</span>
+                    </div>
+                </div>
+                <div class="seat-info-col">
+                    <div>
+                        <span class="info-label">🎫 Ticket Price: &nbsp;</span>
+                        <span class="info-value1" id="ticketPrice"> $ @($"{ticketPrice:0.00}")</span>
+                    </div>
+                    <div>
+                        <span class="info-label">🪑 Selected Seats: </span>
+                        <span class="info-value" id="selectedSeats">-</span>
+                    </div>
+                    <div>
+                        <span class="info-label" style="font-size:1.4em; font-weight:630;">🪙 Total:&nbsp; &nbsp;</span>
+                        <span class="info-value1" id="totalAmount" style="font-size:1.6em; font-weight:700; color:#ffdb70;">$ 0.00</span>
+                    </div>
+                </div>
+            </div>
+            <div class="seat-info-divider"></div>
+            <div style="
+                text-align:center;
+                margin-bottom: 7px;
+                font-size:1.16em;
+                font-weight:800;
+                background: linear-gradient(90deg, #ffe053, #26e0ae);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;">
+                🌟 All set? Click below to get your tickets!
+            </div>
+            <button type="button" id="buyNowBtn" class="buy-btn-big" disabled>
+                🛒Buy Now
+            </button>
+            <!-- Order Confirmation Modal -->
+            <div class="modal fade" id="confirmOrderModal" tabindex="-1" aria-labelledby="confirmOrderLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content" style="background:transparent; border:none; box-shadow:none;">
+                        <div class="modal-body p-0">
+                            <div class="ticket-card" id="orderSummary"></div>
+                            <div class="d-flex justify-content-end gap-2 px-4 pb-3 pt-2">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="button" id="confirmBtn" class="btn btn-success">
+                                    Confirm🎫
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+           
+    </form>
+</div>
+
+<script>
+    // 读取 Razor 里的 ticketPrice
+    var price = parseFloat('@ticketPrice');
+
+    document.querySelectorAll('.seat-chair input[type="checkbox"][name="seatIds"]').forEach(function(box){
+        box.addEventListener('change',function(){
+            if(this.checked){
+                this.parentNode.classList.add('selected');
+            } else {
+                this.parentNode.classList.remove('selected');
+            }
+            // 显示已选座位号
+            var seats = [];
+            document.querySelectorAll('.seat-chair input[type="checkbox"]:checked').forEach(function(ck){
+                seats.push(ck.parentNode.querySelector('.seat-label').innerText.trim());
+            });
+            document.getElementById('selectedSeats').innerHTML = seats.length ? seats.join(', ') : '-';
+            // 动态总价
+            document.getElementById('totalAmount').innerText = "$" + (price * seats.length).toFixed(2);
+        });
+    });
+</script>
+
+<script>
+        let selectedSeatIds = [];
+    let seatLabels = [];
+    let total = 0;
+
+    document.querySelectorAll('input[name="seatIds"]').forEach(cb => {
+        cb.addEventListener('change', function () {
+            selectedSeatIds = Array.from(document.querySelectorAll('input[name="seatIds"]:checked')).map(cb => cb.value);
+            document.getElementById('buyNowBtn').disabled = selectedSeatIds.length === 0;
+        });
+    });
+
+    document.getElementById('buyNowBtn').addEventListener('click', function () {
+        // 保存到全局
+        seatLabels = selectedSeatIds.map(id => {
+            const label = document.querySelector(`label input[value="${id}"]`).closest('label').querySelector('.seat-label').innerText;
+            return label;
+        });
+        const ticketPrice = parseFloat('@ViewBag.TicketPrice');
+        total = ticketPrice * selectedSeatIds.length;
+
+        const posterUrl = '@ViewBag.MoviePosterUrl';
+        const movieTitle = '@ViewBag.MovieTitle';
+        const playTime = `@ViewBag.StartTime.ToString("g")`;
+        const hallName = '@ViewBag.HallName';
+
+        const orderHtml = `
+          <div class="ticket-modern-popup">
+            <div class="ticket-main-popup">
+                <div class="ticket-title-popup">${movieTitle}</div>
+                <div style="height:2px; background: linear-gradient(90deg, #26e0ae 40%, #ffe053 100%); opacity:0.35; border-radius: 1.3em; margin: 10px 0 16px 0;"></div>
+                <div class="ticket-row-popup"><span class="ticket-icon-popup">📅</span>${playTime}</div>
+                <div class="ticket-row-popup"><span class="ticket-icon-popup">🏛️</span>Hall: ${hallName}</div>
+                <div class="ticket-row-popup"><span class="ticket-icon-popup">🪑</span>Seats: ${seatLabels.join(', ')}</div>
+                <div class="ticket-row-popup"><span class="ticket-icon-popup">💵</span>Price: $${ticketPrice} x ${selectedSeatIds.length}</div>
+                <div class="ticket-row-popup" style="font-weight:700;color:#ffe053;font-size:1.4em; margin-top: 6px;">
+                    Total: $${total.toFixed(2)}
+                </div>
+            </div>
+            <div class="ticket-side-popup">
+                <img src="${posterUrl}" class="poster-mock" style="object-fit:cover;width:100%;height:100%;">
+            </div>
+          </div>
+        `;
+        document.getElementById('orderSummary').innerHTML = orderHtml;
+        new bootstrap.Modal(document.getElementById('confirmOrderModal')).show();
+    });
+
+    // **注意这个事件要能拿到 seatLabels 和 total**
+    document.getElementById('confirmBtn').addEventListener('click', function () {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/Booking/BookSeats';
+
+        form.innerHTML = `
+            <input name="showtimeId" value="@ViewBag.ShowtimeId"/>
+            <input name="seatNumbers" value="${seatLabels.join(',')}"/>
+            <input name="totalPrice" value="${total}"/>
+        `;
+        document.body.appendChild(form);
+        form.submit();
+    });
+
+</script>

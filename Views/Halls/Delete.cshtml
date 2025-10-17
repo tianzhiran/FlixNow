@@ -1,0 +1,161 @@
+﻿@model FlixNow.Models.Hall
+
+@{
+    ViewData["Title"] = "Delete Hall";
+}
+
+@if (ViewBag.HasShowtimes == true || ViewBag.HasBookings == true)
+{
+    <div class="alert alert-warning" style="
+        max-width:480px;
+        margin:32px auto 0 auto;
+        font-weight:700;
+        font-size:1.18em;
+        border-radius:14px;
+        box-shadow:0 2px 18px #ffe05377;
+        color:#a96018;
+        background: linear-gradient(90deg,#ffe05333 40%,#fffbe1bb 100%);
+        border:1.5px solid #ffe053;
+        text-align:center;">
+        ⚠️ This hall cannot be deleted because it is associated with showtimes or bookings.
+    </div>
+}
+
+<style>
+    body {
+        position: relative;
+        min-height: 100vh;
+        background: rgba(0,0,0,0.85);
+    }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: url('/images/MovieTheater8.jpg') center center/cover no-repeat;
+            opacity: 0.39;
+            pointer-events: none;
+        }
+
+    .flix-delete-card {
+        background: rgba(28, 30, 34, 0.98);
+        border-radius: 23px;
+        box-shadow: 0 8px 38px #000a;
+        padding: 40px 42px 32px 42px;
+        max-width: 480px;
+        margin: 60px auto 0 auto;
+        color: #fff;
+    }
+
+        .flix-delete-card h1 {
+            color: #ff4757;
+            font-size: 2em;
+            font-weight: 900;
+            letter-spacing: 1.1px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .flix-delete-card h3 {
+            color: #ffe053;
+            font-weight: bold;
+            font-size: 1.18em;
+            margin-bottom: 22px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .flix-delete-card h4 {
+            color: #26e0ae;
+            font-size: 1.15em;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .flix-delete-card hr {
+            border-top: 2px solid #222;
+            margin: 8px 0 24px 0;
+        }
+
+        .flix-delete-card dt {
+            color: #ffdf7e;
+            font-weight: 700;
+            font-size: 1.08em;
+        }
+
+        .flix-delete-card dd {
+            color: #b4e7f8;
+            font-size: 1.08em;
+            margin-bottom: 12px;
+        }
+
+    .btn-delete {
+        background: linear-gradient(90deg, #ff1744 0%, #ffe053 100%);
+        color: #222;
+        font-size: 1.16em;
+        font-weight: bold;
+        border-radius: 13px;
+        padding: 9px 0;
+        width: 100%;
+        box-shadow: 0 4px 20px #ff174433;
+        border: none;
+        margin-bottom: 10px;
+        transition: background 0.17s, color 0.15s;
+    }
+
+        .btn-delete:hover {
+            background: linear-gradient(90deg,#ffe053 0%,#ff1744 100%);
+            color: #fff;
+        }
+
+    .flix-create-back {
+        color: #26e0ae;
+        font-size: 1.08em;
+        border-radius: 10px;
+        padding: 8px 26px;
+        background: #232b36;
+        text-decoration: none;
+        transition: background 0.14s, color 0.14s;
+        display: inline-block;
+    }
+
+        .flix-create-back:hover {
+            background: #26e0ae;
+            color: #222;
+            text-decoration: none;
+        }
+</style>
+
+<div class="flix-delete-card">
+    <h1>🗑️ Delete Hall</h1>
+    <h3>Are you sure you want to delete this?</h3>
+    <div>
+        <h4>Hall Details</h4>
+        <hr />
+        <dl class="row">
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Name)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.Name)</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.RowCount)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.RowCount)</dd>
+            <dt class="col-sm-4">@Html.DisplayNameFor(model => model.ColumnCount)</dt>
+            <dd class="col-sm-8">@Html.DisplayFor(model => model.ColumnCount)</dd>
+        </dl>
+    </div>
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <div class="form-group d-grid">
+            <input type="submit" value="Delete" class="btn btn-delete fw-bold"
+            @((ViewBag.HasShowtimes == true || ViewBag.HasBookings == true) ? "disabled" : "") />
+        </div>
+    </form>
+    <div class="text-center mt-3">
+        <a asp-action="Index" class="flix-create-back">&#8592; Back to List</a>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
